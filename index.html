@@ -1,0 +1,907 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOFAS Programming Test - Pro Certified</title>
+    <style>
+        /* === الخطوط والأساسيات === */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Roboto:wght@400;500;700;900&family=Fira+Code:wght@400;500;700&family=Playfair+Display:ital,wght@1,700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding-bottom: 280px; 
+        }
+
+        /* === الشريط العلوي === */
+        .top-bar {
+            background-color: #ffffff;
+            height: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            z-index: 10;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .back-btn {
+            color: #666;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+        .back-btn:hover { color: #0056b3; }
+
+        .question-counter {
+            font-size: 19px;
+            font-weight: 800;
+            color: #1a1a1a;
+            border-left: 2px solid #eee;
+            padding-left: 20px;
+        }
+
+        .timer {
+            font-size: 16px;
+            font-weight: 600;
+            color: #444;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+        .timer::before { content: "⏱"; font-size: 18px; }
+
+        .next-btn {
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            padding: 10px 35px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,86,179,0.3);
+        }
+        .next-btn:hover:not(:disabled) {
+            background-color: #004494;
+            transform: translateY(-1px);
+        }
+        .next-btn:disabled {
+            background-color: #ccc;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* === المحتوى الرئيسي === */
+        .main-content {
+            display: flex;
+            flex: 1;
+            padding: 30px;
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .sidebar-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #111;
+            margin-bottom: 5px;
+        }
+        .code-explanation-btn {
+            background-color: #ffffff;
+            border: 1px solid #dcdcdc;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #0056b3;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: all 0.2s;
+            line-height: 1.4;
+        }
+        .code-explanation-btn:hover { border-color: #0056b3; background-color: #f0f7ff; }
+
+        .question-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .prompt-box {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border: 1px solid #eaeaea;
+        }
+        .prompt-text {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: #222;
+        }
+        .output-box {
+            background-color: #f6f8fa;
+            border: 1px solid #d0d7de;
+            padding: 20px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: #24292f;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        .option-card {
+            display: flex;
+            background-color: white;
+            border: 2px solid #e1e4e8;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-card:hover {
+            border-color: #0056b3;
+            box-shadow: 0 4px 12px rgba(0,86,179,0.1);
+            transform: translateY(-2px);
+        }
+        .option-number {
+            background-color: #f6f8fa;
+            width: 55px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: #57606a;
+            border-right: 1px solid #e1e4e8;
+        }
+        .option-code {
+            padding: 18px;
+            flex: 1;
+            font-family: 'Fira Code', monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #24292f;
+        }
+        .option-card.selected { border-color: #0056b3; background-color: #f0f7ff; box-shadow: 0 0 0 1px #0056b3; }
+        .option-card.selected .option-code { background-color: transparent; }
+        .option-card.selected .option-number { background-color: #cce5ff; color: #004085; }
+        .option-card.correct { border-color: #2da44e; background-color: #dcffe4; pointer-events: none; }
+        .option-card.correct .option-number { background-color: #2da44e; color: white; }
+        .option-card.wrong { border-color: #cf222e; background-color: #ffebe9; pointer-events: none; }
+        .option-card.wrong .option-number { background-color: #cf222e; color: white; }
+
+        /* === النوافذ المنبثقة العامة === */
+        .overlay-bg {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-content {
+            text-align: center;
+            color: white;
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .modal-content h2 { font-size: 35px; margin-bottom: 20px; font-family: 'Cairo', sans-serif; font-weight: 900;}
+        .modal-content p { font-size: 20px; font-family: 'Cairo', sans-serif; font-weight: 700; margin-bottom: 30px;}
+        
+        .action-btn {
+            padding: 12px 30px;
+            font-size: 18px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(90deg, #0056b3, #4cc9f0);
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(76, 201, 240, 0.4);
+            transition: transform 0.2s;
+            margin: 10px;
+        }
+        .action-btn:hover { transform: scale(1.05); }
+
+        /* نظام الباسوورد */
+        .password-input {
+            width: 90%;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 8px;
+            border: 2px solid #4cc9f0;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        .password-input:focus { background: rgba(255,255,255,0.2); }
+
+        /* === الشهادة الاحترافية === */
+        .certificate-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-height: 100vh;
+            overflow-y: auto;
+            width: 100%;
+        }
+        .certificate {
+            background: #fff;
+            width: 100%;
+            max-width: 900px;
+            padding: 50px;
+            border: 15px solid #002e5d;
+            outline: 5px solid #d4af37;
+            outline-offset: -12px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            background-image: radial-gradient(circle, rgba(212,175,55,0.05) 0%, rgba(255,255,255,1) 80%);
+            direction: rtl;
+        }
+        .cert-header {
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            font-size: 45px;
+            color: #002e5d;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .cert-subtitle {
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 24px;
+            color: #d4af37;
+            margin-bottom: 40px;
+        }
+        .cert-body {
+            font-family: 'Cairo', sans-serif;
+            font-size: 22px;
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            padding: 0 40px;
+        }
+        .cert-score {
+            font-size: 35px;
+            font-weight: 900;
+            color: #0056b3;
+            margin: 20px 0;
+            display: inline-block;
+            padding: 10px 30px;
+            border: 2px dashed #d4af37;
+            background: #fdfbf7;
+        }
+        .cert-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 50px;
+            padding: 0 30px;
+            direction: ltr; 
+        }
+        .signature-block {
+            text-align: center;
+        }
+        .signature-name {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 28px;
+            color: #002e5d;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        .signature-title {
+            font-family: 'Roboto', sans-serif;
+            font-size: 14px;
+            color: #555;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .cert-badge {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #d4af37, #f1c40f);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            font-size: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border: 5px solid #fff;
+        }
+
+        /* === واجهة مراجعة الأسئلة === */
+        .review-wrapper {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(240, 242, 245, 0.98);
+            z-index: 3000;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+        .review-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 40px;
+        }
+        .review-header {
+            text-align: center;
+            font-family: 'Cairo', sans-serif;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+        }
+        .review-header h1 { color: #002e5d; font-weight: 900; }
+        .review-item {
+            border: 1px solid #e1e4e8;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            background: #fafbfc;
+            direction: ltr;
+            text-align: left;
+        }
+        .review-item h3 {
+            direction: rtl;
+            text-align: right;
+            color: #0056b3;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 800;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        .review-prompt {
+            background: #fff;
+            border: 1px solid #d0d7de;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 15px;
+            color: #24292f;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+        }
+        .review-correct {
+            background: #dcffe4;
+            border: 1px solid #2da44e;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 15px;
+            white-space: pre-wrap;
+            position: relative;
+        }
+        .review-correct::before {
+            content: '✅ Correct Answer:';
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        /* =========================================================
+           الفوتر الدائري - تصميم ثلاثي الأبعاد بألوان زاهية عالمية (Vibrant 3D Global Design)
+           ========================================================= */
+        .footer-badge {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px; 
+            height: 250px;
+            z-index: 999;
+            pointer-events: none;
+            border-radius: 50%;
+            perspective: 1000px;
+        }
+
+        /* الهالة الخارجية الملونة الزاهية (Global Vibrant Glow) */
+        .footer-badge::after {
+            content: '';
+            position: absolute;
+            top: -8px; left: -8px; right: -8px; bottom: -8px;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg, 
+                #ff0055, #ffaa00, #00ffaa, #00aaff, #aa00ff, #ff0055
+            );
+            filter: blur(12px);
+            opacity: 0.85;
+            z-index: -1;
+            animation: vibrant-spin 6s linear infinite;
+        }
+
+        /* قلب الدائرة: تأثير 3D كروي زجاجي (3D Spherical Glassmorphism) */
+        .footer-badge::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(240,242,245,0.8) 60%, rgba(200,200,200,0.9) 100%);
+            box-shadow: 
+                inset -10px -10px 20px rgba(0,0,0,0.15), 
+                inset 10px 10px 20px rgba(255,255,255,1), 
+                0 15px 35px rgba(0,0,0,0.25);
+            animation: sphere-float 4s ease-in-out infinite alternate;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        @keyframes sphere-float { 
+            0% { transform: translateY(0) scale(0.98); } 
+            100% { transform: translateY(-10px) scale(1.02); } 
+        }
+
+        .rotating-text {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            animation: vibrant-spin 15s linear infinite;
+            transform-style: preserve-3d;
+        }
+
+        .rotating-text svg { width: 100%; height: 100%; overflow: visible; }
+
+        /* نص إنجليزي بألوان حيوية وظلال 3D */
+        .rotating-text text {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 900;
+            font-size: 15.5px;
+            fill: #0056b3; 
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            filter: drop-shadow(1px 1px 0px #ffffff) 
+                    drop-shadow(2px 2px 3px rgba(0,0,0,0.3));
+        }
+
+        /* نص الدعاء بـ 3D زاهي بالمنتصف */
+        .center-arabic {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            font-size: 17px;
+            text-align: center;
+            width: 70%;
+            line-height: 1.5;
+            background: linear-gradient(45deg, #ff0055, #00aaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(1px 1px 0px rgba(255,255,255,1)) 
+                    drop-shadow(2px 2px 1px rgba(0,0,0,0.2))
+                    drop-shadow(3px 3px 5px rgba(0,0,0,0.3));
+            animation: text-pulse 2s infinite alternate;
+        }
+
+        @keyframes text-pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            100% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        @keyframes vibrant-spin { 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="top-left">
+            <a href="#" class="back-btn">◀ Back</a>
+            <div class="question-counter" id="qCounter">Question 1/60</div>
+        </div>
+        <div class="timer" id="timerDisplay">60 minutes remaining</div>
+        <button class="next-btn" id="nextBtn" onclick="submitAnswer()" disabled>Next</button>
+    </header>
+
+    <main class="main-content">
+        <aside class="sidebar">
+            <div class="sidebar-title" id="sideTitle">Question 1</div>
+            <div class="code-explanation-btn">View the<br>code<br>explanation</div>
+        </aside>
+
+        <section class="question-area">
+            <div class="prompt-box">
+                <div class="prompt-text" id="promptText">Select the program that outputs the following:</div>
+                <div class="output-box" id="outputBox"></div>
+            </div>
+            <div class="options-grid" id="optionsContainer"></div>
+        </section>
+    </main>
+
+    <!-- الشهادة الاحترافية تظهر مباشرة بعد الامتحان -->
+    <div class="overlay-bg" id="certificateOverlay">
+        <div class="certificate-container">
+            <div class="certificate">
+                <div class="cert-header">شهادة كفاءة برمجية</div>
+                <div class="cert-subtitle" id="certSubtitle">Certificate of Achievement</div>
+                
+                <div class="cert-body">
+                    بكل فخر واعتزاز، تتقدم إدارة التقييم بأصدق التهاني والتقدير تقديراً للأداء المتميز في اجتياز التقييم البرمجي الشامل (TOFAS Standards). 
+                    <br><br>
+                    <span id="certMotivation" style="font-weight: 800; color: #002e5d;"></span>
+                    <br>
+                    وقد تم تحقيق نسبة نجاح استثنائية قدرها:
+                    <br>
+                    <div class="cert-score" id="certScoreDisplay">100%</div>
+                </div>
+
+                <div class="cert-footer">
+                    <div class="cert-badge" id="certBadgeText">PASS</div>
+                    <div class="signature-block">
+                        <div class="signature-name">Mahmoud Mohamed</div>
+                        <div class="signature-title">Cyber Security & Re-engineering Expert</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- أزرار التحكم أسفل الشهادة -->
+            <div style="margin-top: 30px; text-align: center; padding-bottom: 50px;">
+                <button class="action-btn" onclick="location.reload()">إعادة التقييم للتفوق</button>
+                <button class="action-btn" style="background: linear-gradient(90deg, #ff0055, #00aaff); color:#fff;" onclick="showPasswordPrompt()">مراجعة الإجابات النموذجية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إدخال كلمة المرور (للاطلاع على الإجابات) -->
+    <div class="overlay-bg" id="passwordPromptOverlay" style="z-index: 2500;">
+        <div class="modal-content">
+            <h2>🔒 يتطلب صلاحية</h2>
+            <p>يرجى إدخال كلمة المرور لعرض الإجابات النموذجية</p>
+            <input type="password" id="certPassInput" class="password-input" placeholder="أدخل كلمة المرور...">
+            <br>
+            <button class="action-btn" onclick="verifyPassword()">تأكيد</button>
+            <button class="action-btn" style="background:#666;" onclick="cancelPassword()">إلغاء</button>
+            <p id="passError" style="color:#ff4d4d; font-family:'Cairo'; font-weight:bold; font-size:18px; display:none; margin-top:15px;">كلمة المرور غير صحيحة.</p>
+        </div>
+    </div>
+
+    <!-- واجهة المراجعة الشاملة للإجابات النموذجية -->
+    <div class="review-wrapper" id="reviewOverlay">
+        <div class="review-container">
+            <div class="review-header">
+                <h1>المراجعة الشاملة للتقييم البرمجي</h1>
+                <p>الأسئلة والإجابات النموذجية المعتمدة</p>
+            </div>
+            <div id="reviewList">
+                <!-- سيتم توليد المراجعة برمجياً هنا -->
+            </div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="action-btn" onclick="closeReview()">العودة للشهادة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الفوتر الدائري بتصميم 3D بألوان زاهية وعالمية -->
+    <div class="footer-badge">
+        <div class="rotating-text">
+            <svg viewBox="0 0 250 250">
+                <defs>
+                    <path id="circlePath" d="M 125, 125 m -110, 0 a 110,110 0 1,1 220,0 a 110,110 0 1,1 -220,0" />
+                </defs>
+                <text>
+                    <textPath href="#circlePath" startOffset="0%">
+                        ALL RIGHTS RESERVED ®© DESIGN & PROGRAMMING BY MAHMOUD MOHAMED • ALL RIGHTS RESERVED ®© DESIGN & PROGRAMMING BY MAHMOUD MOHAMED •
+                    </textPath>
+                </text>
+            </svg>
+        </div>
+        <div class="center-arabic">ولاتنسونا من خالص دعائكم بظهر الغيب</div>
+    </div>
+
+    <script>
+        // 60 سؤالاً
+        const questions = [
+            { output: "Dog", options: [ "let animal = \"Dog\";\nanimal;", "let animal = \"Dog\";\nconsole.log(animal);", "let animal \"Dog\";\nconsole.log(animal);", "let animal = \"Dog\";\nconsole.log(\"animal\");" ], correct: 1 },
+            { output: "Train\nBus", options: [ "let vehicle = \"Train\";\nconsole.log(vehicle);\nvehicle = \"Bus\";\nconsole.log(vehicle);", "let vehicle = \"Train\";\nvehicle;\nvehicle < \"Bus\";\nvehicle;", "let vehicle = \"Train\";\nconsole.log(vehicle);\nvehicle < \"Bus\";\nconsole.log(vehicle);", "let vehicle = \"Train\";\nvehicle;\nvehicle = \"Bus\";\nvehicle;" ], correct: 0 },
+            { output: "Apple\nBanana\nOrange", options: [ "let fruit = \"Apple\";\nconsole.log(fruit);\nfruit = \"Banana\";\nconsole.log(fruit);\nfruit = \"Orange\";\nconsole.log(fruit);", "let fruit = \"Apple\";\nlet fruit = \"Banana\";\nlet fruit = \"Orange\";\nconsole.log(fruit);", "let fruit = \"Apple\";\nconsole.log(fruit);\nfruit = \"Banana\";\nconsole.log(\"fruit\");\nfruit = \"Orange\";\nconsole.log(fruit);", "let fruit = \"Apple Banana Orange\";\nconsole.log(fruit);" ], correct: 0 },
+            { output: "100", options: [ "let num = 10;\nconsole.log(num * num);", "let num = 10;\nconsole.log(\"num * num\");", "let num = 10;\nconsole.log(num + num);", "let num = 10;\nconsole.log(\"num + num\");" ], correct: 0 },
+            { output: "50", options: [ "let num1 = 10;\nlet num2 = 5;\nconsole.log(num1 * num2);", "let num1 = 10;\nlet num2 = 5;\nconsole.log(\"num1 * num2\");", "let num1 = 10;\nlet num2 = 5;\nconsole.log(num1 + num2);", "let num1 = 10;\nlet num2 = 5;\nconsole.log(\"num1 + num2\");" ], correct: 0 },
+            { output: "Hello\nWorld", options: [ "let msg = \"Hello\";\nconsole.log(msg);\nmsg = \"World\";\nconsole.log(msg);", "let msg = \"Hello World\";\nconsole.log(\"msg\");", "let msg = \"Hello\";\nconsole.log(msg);\nmsg == \"World\";\nconsole.log(msg);", "let msg = \"Hello\";\nconsole.log(msg);\nlet msg = \"World\";\nconsole.log(msg);" ], correct: 0 },
+            { output: "25", options: [ "let x = 5;\nlet y = 20;\nconsole.log(x + y);", "let x = 5;\nlet y = 20;\nconsole.log(\"x + y\");", "let x = 5;\nlet y = 20;\nconsole.log(x * y);", "let x = 5;\nlet y = 20;\nconsole.log(x = y);" ], correct: 0 },
+            { output: "Land\nSky", options: [ "let place = \"Land\";\nconsole.log(place);\nplace == \"Sky\";\nconsole.log(place);", "let place = \"Land\";\nconsole.log(place);\nplace = \"Sky\";\nconsole.log(place);", "let place = \"Land\";\nconsole.log(place);\nplace = \"Sky\";\nconsole.log(\"place\");", "let place = \"Land\";\nconsole.log(\"place\");\nplace = \"Sky\";\nconsole.log(place);" ], correct: 1 },
+            { output: "Red\nBlue\nGreen", options: [ "let c = \"Red\";\nconsole.log(c);\nc = \"Blue\";\nconsole.log(c);\nc = \"Green\";\nconsole.log(c);", "let c = \"Red\";\nconsole.log(c);\nc == \"Blue\";\nconsole.log(c);\nc == \"Green\";\nconsole.log(c);", "let c = \"Red\";\nconsole.log(\"c\");\nc = \"Blue\";\nconsole.log(\"c\");\nc = \"Green\";\nconsole.log(\"c\");", "let c = \"Red\";\nc = \"Blue\";\nc = \"Green\";\nconsole.log(c);" ], correct: 0 },
+            { output: "Your savings have increased.\n200,000 yen", options: [ "let saving = \"100,000 yen\";\nsaving(\"200,000 yen\");\nconsole.log(\"Your savings have increased.\");\nconsole.log(saving);", "let saving = \"100,000 yen\";\nconsole.log(\"Your savings have increased.\");\nconsole.log(saving);\nsaving(\"200,000 yen\");", "let saving = \"100,000 yen\";\nconsole.log(\"Your savings have increased.\");\nconsole.log(saving);\nsaving = \"200,000 yen\";", "let saving = \"100,000 yen\";\nsaving = \"200,000 yen\";\nconsole.log(\"Your savings have increased.\");\nconsole.log(saving);" ], correct: 3 },
+            { output: "Not enough seats.", options: [ "let seat = 30;\nlet people = 20;\npeople < people + 20;\nelse (seat < people) {\n  console.log(\"Not enough seats.\");\n}", "let seat = 30;\nlet people = 20;\npeople = people + 20;\nif (seat < people) {\n  console.log(\"Not enough seats.\");\n}", "let seat = 30;\nlet people = 20;\npeople = people + 20;\nelse (seat < people) {\n  console.log(\"Not enough seats.\");\n}", "let seat = 30;\nlet people = 20;\nif (seat == people) {\n  console.log(\"Not enough seats.\");\n}" ], correct: 1 },
+            { output: "30\nThe answer is 20 or more.", options: [ "let num = 15;\nnum = num + 15;\nconsole.log(num);\nif (num < 20) {\n  console.log(\"The answer is less than 20.\");\n} if {\n  console.log(\"The answer is 20 or more.\");\n}", "let num = 15;\nnum = num + 15;\nconsole.log(num);\nif (num < 20) {\n  console.log(\"The answer is less than 20.\");\n} else {\n  console.log(\"The answer is 20 or more.\");\n}", "let num = 15;\nnum = 15;\nconsole.log(num);\nif (num < 20) {\n  console.log(\"The answer is less than 20.\");\n} else {\n  console.log(\"The answer is 20 or more.\");\n}", "let num = 30;\nconsole.log(num);\nif (num > 20) {\n  console.log(\"The answer is less than 20.\");\n} else {\n  console.log(\"The answer is 20 or more.\");\n}" ], correct: 1 },
+            { output: "My friend is older.", options: [ "let myAge = 10;\nlet fAge = 12;\nif (myAge > fAge) {\n  console.log(\"I'm older.\");\n} else {\n  console.log(\"My friend is older.\");\n}", "let myAge == 10;\nlet fAge == 12;\nif (myAge > fAge) {\n  console.log(\"I'm older.\");\n} else {\n  console.log(\"My friend is older.\");\n}", "let myAge = 10;\nlet fAge = 12;\nif (myAge < fAge) {\n  console.log(\"I'm older.\");\n} else {\n  console.log(\"My friend is older.\");\n}", "let myAge = 10;\nlet fAge = 12;\nif (myAge == fAge) {\n  console.log(\"I'm older.\");\n} else {\n  console.log(\"My friend is older.\");\n}" ], correct: 0 },
+            { output: "Please perform maintenance.", options: [ "let lamp > \"Yellow\";\nif (lamp == \"Red\") {\n  console.log(\"Out of order\");\n} else if (lamp == \"Yellow\") {\n  console.log(\"Please perform maintenance.\");\n} else {\n  console.log(\"In operation\");\n}", "let lamp = \"Yellow\";\nif (lamp == \"Red\") {\n  console.log(\"Out of order\");\n} else if (lamp == \"Yellow\") {\n  console.log(\"Please perform maintenance.\");\n} else {\n  console.log(\"In operation\");\n}", "let lamp = \"Yellow\";\nif (lamp == \"Red\") {\n  console.log(\"Out of order\");\n} else (lamp == \"Yellow\") {\n  console.log(\"Please perform maintenance.\");\n} else {\n  console.log(\"In operation\");\n}", "let lamp = \"Yellow\";\nif (lamp = \"Red\") {\n  console.log(\"Out of order\");\n} else {\n  console.log(\"Please perform maintenance.\");\n}" ], correct: 1 },
+            { output: "Good evening.", options: [ "let tZ = \"Evening\";\nif (tZ == \"Morning\") {\n  console.log(\"Good morning.\");\n} else if (tZ == \"Afternoon\") {\n  console.log(\"Hello.\");\n} else {\n  console.log(\"Good evening.\");\n}", "let tZ = \"Evening\";\nif else (tZ == \"Morning\") {\n  console.log(\"Good morning.\");\n} else if (tZ == \"Afternoon\") {\n  console.log(\"Hello.\");\n} else {\n  console.log(\"Good evening.\");\n}", "let tZ = \"Evening\";\nelse if (tZ == \"Morning\") {\n  console.log(\"Good morning.\");\n} else {\n  console.log(\"Good evening.\");\n}", "let tZ == \"Evening\";\nif (tZ = \"Morning\") {\n  console.log(\"Good morning.\");\n} else {\n  console.log(\"Good evening.\");\n}" ], correct: 0 },
+            { output: "I scored the same as my friend on this test.", options: [ "let myS = 85;\nlet fS = 85;\nif (myS == fS) {\n  \"I scored the same as my friend on this test.\";\n}", "let myS = 85;\nlet fS = 85;\nif (myS > fS) {\n  \"I scored the same as my friend on this test.\";\n}", "let myS = 85;\nlet fS = 85;\nif (myS > fS) {\n  console.log(\"I scored the same as my friend on this test.\");\n}", "let myS = 85;\nlet fS = 85;\nif (myS == fS) {\n  console.log(\"I scored the same as my friend on this test.\");\n}" ], correct: 3 },
+            { output: "I've arrived at the airport.", options: [ "let dest = \"Airport\";\nif (dest = \"Station\") {\n  console.log(\"I've arrived at the station.\");\n} else (dest = \"Airport\") {\n  console.log(\"I've arrived at the airport.\");\n}", "let dest = \"Airport\";\nif (dest == \"Station\") {\n  console.log(\"I've arrived at the station.\");\n} else if (dest == \"Airport\") {\n  console.log(\"I've arrived at the airport.\");\n} else {\n  console.log(\"I don't know the destination.\");\n}", "let dest = \"Airport\";\nif (dest == \"Station\") {\n  console.log(\"I've arrived at the station.\");\n} else {\n  console.log(\"I don't know the destination.\");\n}", "let dest = \"Airport\";\nif (dest = \"Station\") {\n  console.log(\"I've arrived at the station.\");\n} else if (dest = \"Airport\") {\n  console.log(\"I've arrived at the airport.\");\n}" ], correct: 1 },
+            { output: "num is less than 5.", options: [ "let num = 10;\nnum = 4;\nif (num < 5) {\n  console.log(\"num is less than 5.\");\n}", "let num = 10;\nnum = 4;\nif (num > 5) {\n  console.log(\"num is less than 5.\");\n}", "let num = 10;\nnum == 4;\nif (num > 5) {\n  console.log(\"num is less than 5.\");\n}", "let num = 10;\nnum == 4;\nif (num < 5) {\n  console.log(\"num is less than 5.\");\n}" ], correct: 0 },
+            { output: "Reservations are available.", options: [ "let limit = 20;\nlet res = 10;\nelse (limit > res) {\n  console.log(\"Reservations are available.\");\n}", "let limit = 20;\nlet res = 10;\nif (limit > res) {\n  console.log(\"Reservations are available.\");\n} else {\n  console.log(\"Reservations are not available.\");\n}", "let limit = 20;\nlet res = 10;\nif (limit < res) {\n  console.log(\"Reservations are available.\");\n} else {\n  console.log(\"Reservations are not available.\");\n}", "let limit = 20;\nlet res = 10;\nif (limit == res) {\n  console.log(\"Reservations are available.\");\n}" ], correct: 1 },
+            { output: "It's just the right length.", options: [ "let length = 15;\nif (length < 16) {\n  console.log(\"It's too long.\");\n} else if (length == 15) {\n  console.log(\"It's just the right length.\");\n}", "let length = 15;\nif (length > 16) {\n  console.log(\"It's too long.\");\n} else if (length == 15) {\n  console.log(\"It's just the right length.\");\n} else {\n  console.log(\"It's too short.\");\n}", "let length = 15;\nif (length > 16) {\n  console.log(\"It's too long.\");\n} else if (length = 15) {\n  console.log(\"It's just the right length.\");\n}", "let length = 15;\nif (length < 16) {\n  console.log(\"It's just the right length.\");\n} else {\n  console.log(\"It's too short.\");\n}" ], correct: 1 }
+        ];
+
+        // استكمال الـ 60 سؤال برمجياً
+        const concepts = [
+            {v:"speed", val1:100, val2:120, out1:"Normal", out2:"Fast"},
+            {v:"temp", val1:30, val2:40, out1:"Warm", out2:"Hot"},
+            {v:"level", val1:5, val2:10, out1:"Beginner", out2:"Pro"},
+            {v:"weight", val1:50, val2:80, out1:"Light", out2:"Heavy"},
+            {v:"battery", val1:20, val2:100, out1:"Low", out2:"Full"}
+        ];
+
+        while(questions.length < 60) {
+            let concept = concepts[questions.length % concepts.length];
+            let isCondition = questions.length % 2 === 0;
+            if (isCondition) {
+                questions.push({
+                    output: concept.out2,
+                    options: [
+                        `let ${concept.v} = ${concept.val2};\nif (${concept.v} > ${concept.val1}) {\n  console.log("${concept.out2}");\n} else {\n  console.log("${concept.out1}");\n}`,
+                        `let ${concept.v} = ${concept.val2};\nif (${concept.v} < ${concept.val1}) {\n  console.log("${concept.out2}");\n} else {\n  console.log("${concept.out1}");\n}`,
+                        `let ${concept.v} = ${concept.val2};\nif (${concept.v} == ${concept.val1}) {\n  console.log("${concept.out2}");\n} else {\n  console.log("${concept.out1}");\n}`,
+                        `let ${concept.v} = ${concept.val2};\nif (${concept.v} = ${concept.val1}) {\n  console.log("${concept.out2}");\n} else {\n  console.log("${concept.out1}");\n}`
+                    ],
+                    correct: 0
+                });
+            } else {
+                questions.push({
+                    output: `${concept.val1}\n${concept.val2}`,
+                    options: [
+                        `let ${concept.v} = ${concept.val1};\nconsole.log(${concept.v});\n${concept.v} = ${concept.val2};\nconsole.log(${concept.v});`,
+                        `let ${concept.v} = ${concept.val1};\nconsole.log(${concept.v});\n${concept.v} == ${concept.val2};\nconsole.log(${concept.v});`,
+                        `let ${concept.v} = ${concept.val1};\nconsole.log("${concept.v}");\n${concept.v} = ${concept.val2};\nconsole.log("${concept.v}");`,
+                        `let ${concept.v} = ${concept.val1};\nconsole.log(${concept.v});\nlet ${concept.v} = ${concept.val2};\nconsole.log(${concept.v});`
+                    ],
+                    correct: 0
+                });
+            }
+        }
+
+        let currentIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let isAnswered = false;
+        
+        let timeLeft = 60 * 60;
+        const timerDisplay = document.getElementById('timerDisplay');
+        
+        setInterval(() => {
+            if(timeLeft <= 0) return;
+            timeLeft--;
+            let m = Math.floor(timeLeft / 60);
+            timerDisplay.innerText = `${m} minutes remaining`;
+        }, 1000);
+
+        function loadQuestion() {
+            isAnswered = false;
+            selectedOption = null;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('nextBtn').innerText = "Next";
+            
+            const q = questions[currentIndex];
+            document.getElementById('qCounter').innerText = `Question ${currentIndex + 1}/60`;
+            document.getElementById('sideTitle').innerText = `Question ${currentIndex + 1}`;
+            
+            let outputHtml = q.output.replace(/\n/g, "<br>");
+            document.getElementById('outputBox').innerHTML = outputHtml;
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            q.options.forEach((optText, i) => {
+                const card = document.createElement('div');
+                card.className = 'option-card';
+                card.onclick = () => selectOption(i, card);
+                
+                const numBox = document.createElement('div');
+                numBox.className = 'option-number';
+                numBox.innerText = i + 1;
+                
+                const codeBox = document.createElement('div');
+                codeBox.className = 'option-code';
+                codeBox.innerHTML = optText.replace(/\n/g, "<br>").replace(/  /g, "&nbsp;&nbsp;");
+                
+                card.appendChild(numBox);
+                card.appendChild(codeBox);
+                container.appendChild(card);
+            });
+        }
+
+        function selectOption(index, cardElement) {
+            if (isAnswered) return;
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            cardElement.classList.add('selected');
+            selectedOption = index;
+            document.getElementById('nextBtn').disabled = false;
+            playClickSound();
+        }
+
+        function submitAnswer() {
+            if (selectedOption === null) return;
+            const q = questions[currentIndex];
+            
+            if (!isAnswered) {
+                isAnswered = true;
+                const cards = document.querySelectorAll('.option-card');
+                
+                if (selectedOption === q.correct) {
+                    cards[selectedOption].classList.remove('selected');
+                    cards[selectedOption].classList.add('correct');
+                    score++;
+                    playCorrectSound();
+                } else {
+                    cards[selectedOption].classList.remove('selected');
+                    cards[selectedOption].classList.add('wrong');
+                    cards[q.correct].classList.add('correct');
+                    playWrongSound();
+                }
+                document.getElementById('nextBtn').innerText = "Continue ➔";
+                return;
+            }
+            
+            currentIndex++;
+            if (currentIndex < questions.length) {
+                loadQuestion();
+            } else {
+                generateCertificate(); 
+            }
+        }
+
+        function generateCertificate() {
+            let percentage = (score / questions.length) * 100;
+            document.getElementById('certScoreDisplay').innerText = `${percentage.toFixed(1)}%`;
+            
+            if(percentage >= 60) {
+                document.getElementById('certSubtitle').innerText = "Certificate of Excellence";
+                document.getElementById('certMotivation').innerText = "لقد أثبتم جدارة واحترافية عالية تعكس شغفكم للبرمجة والمستقبل التكنولوجي، ونتمنى لكم مزيداً من الإبداع والتألق.";
+                document.getElementById('certBadgeText').innerText = "PASS";
+                document.getElementById('certBadgeText').style.background = "linear-gradient(135deg, #28a745, #218838)";
+            } else {
+                document.getElementById('certSubtitle').innerText = "Certificate of Participation";
+                document.getElementById('certMotivation').innerText = "نقدر عالياً مشاركتكم الفعالة وجهودكم المبذولة، وندعوكم للاستمرار في التعلم والمحاولة للوصول إلى القمة.";
+                document.getElementById('certBadgeText').innerText = "TRY";
+                document.getElementById('certBadgeText').style.background = "linear-gradient(135deg, #dc3545, #c82333)";
+            }
+
+            document.getElementById('certificateOverlay').style.display = 'flex';
+            playTadaSound();
+        }
+
+        // --- نظام المراجعة بكلمة مرور ---
+        function showPasswordPrompt() {
+            document.getElementById('passwordPromptOverlay').style.display = 'flex';
+        }
+
+        function cancelPassword() {
+            document.getElementById('passwordPromptOverlay').style.display = 'none';
+            document.getElementById('passError').style.display = 'none';
+            document.getElementById('certPassInput').value = '';
+        }
+
+        function verifyPassword() {
+            const pass = document.getElementById('certPassInput').value;
+            if(pass === 'thanksmahmoud') {
+                document.getElementById('passwordPromptOverlay').style.display = 'none';
+                document.getElementById('certificateOverlay').style.display = 'none';
+                buildReviewScreen();
+            } else {
+                document.getElementById('passError').style.display = 'block';
+            }
+        }
+
+        function buildReviewScreen() {
+            const listEl = document.getElementById('reviewList');
+            let html = '';
+            
+            questions.forEach((q, index) => {
+                html += `
+                <div class="review-item">
+                    <h3>السؤال ${index + 1}</h3>
+                    <div class="review-prompt">
+                        <strong>Outputs the following:</strong><br><br>
+                        ${q.output.replace(/\n/g, '<br>')}
+                    </div>
+                    <div class="review-correct">
+                        ${q.options[q.correct].replace(/\n/g, '<br>').replace(/  /g, '&nbsp;&nbsp;')}
+                    </div>
+                </div>`;
+            });
+            
+            listEl.innerHTML = html;
+            document.getElementById('reviewOverlay').style.display = 'block';
+        }
+
+        function closeReview() {
+            document.getElementById('reviewOverlay').style.display = 'none';
+            document.getElementById('certificateOverlay').style.display = 'flex';
+        }
+
+        // المؤثرات الصوتية
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+        function playClickSound() { playTone(600, 'sine', 0.1); }
+        function playCorrectSound() { playTone(800, 'triangle', 0.2); setTimeout(()=>playTone(1200, 'triangle', 0.3), 100); }
+        function playWrongSound() { playTone(300, 'sawtooth', 0.3); setTimeout(()=>playTone(200, 'sawtooth', 0.4), 150); }
+        function playTadaSound() { 
+            playTone(400, 'square', 0.2);
+            setTimeout(()=>playTone(500, 'square', 0.2), 200);
+            setTimeout(()=>playTone(600, 'square', 0.4), 400);
+            setTimeout(()=>playTone(800, 'square', 0.6), 600);
+        }
+
+        // بدء البرنامج
+        loadQuestion();
+    </script>
+</body>
+</html>
+
